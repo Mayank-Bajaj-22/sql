@@ -1,0 +1,192 @@
+CREATE DATABASE temp1;
+USE temp1;
+
+CREATE TABLE Customer (
+    id INT PRIMARY KEY,
+    cname VARCHAR(255),
+    address VARCHAR(255),
+    gender CHAR(2),
+    city VARCHAR(255),
+    pincode INT
+);
+
+INSERT INTO Customer VALUES 
+(1251, 'Ram Kumar', 'Dilbagh Nagar', 'M', 'Jalandhar', 144002),
+(1300, 'Shyam Singh', 'Ludhiana H.O', 'M', 'Ludhiana', 141001),
+(245, 'Neelabh Shukla', 'Ashok Nagar', 'M', 'Jalandhar', 144003),
+(210, 'Barkha Singh', 'Dilbagh Nagar', 'F', 'Jalandhar', 144002),
+(500, 'Rohan Arora', 'Ludhiana H.O', 'M', 'Ludhiana', 141001);
+
+INSERT INTO Customer VALUES 
+(1252, 'Sohan Kumar', 'Dilbagh Nagar', 'M', 'Jalandhar', NULL);
+
+INSERT INTO Customer (id, cname) VALUES
+(121, 'Bob'); 
+
+SELECT * From Customer WHERE pincode is NULL;
+
+-- update
+
+UPDATE Customer SET address = 'Mumbai', gender = 'M' WHERE id = 121;
+
+-- update multiple rows
+
+UPDATE Customer SET pincode = 110000;
+
+UPDATE Customer SET pincode = pincode + 1;
+
+-- for removing security
+
+SET SQL_SAFE_UPDATES = 0;
+
+-- for again applying security
+
+SET SQL_SAFE_UPDATES = 1;
+
+-- delete 
+
+DELETE FROM Customer WHERE id = 121;
+
+-- delete complete table
+
+DELETE FROM Customer;
+
+-- on delete cascade means parent se koi entry delete kar di toh uske corresponding value child se bhi delete ho jayegi
+-- on delete set null means parent se koi entry delete kar di toh uske corresponding child ki value null set ho jayegi
+
+CREATE TABLE Order_details (
+    order_id INT PRIMARY KEY,
+    delivery_date DATE,
+    cust_id INT,
+    FOREIGN KEY (cust_id) REFERENCES Customer (id)
+);
+
+INSERT INTO Order_details VALUES
+(1, '2019-03-11', 245);
+
+-- account table
+CREATE TABLE account (
+    id INT PRIMARY KEY,
+    name VARCHAR(255) UNIQUE,
+    balance INT,
+    CONSTRAINT acc_balance_chk CHECK(BALANCE > 1000)
+)
+
+INSERT INTO account VALUES
+(1, 'A', 10000);
+
+-- error due to unique constraint
+INSERT INTO account VALUES
+(2, 'A', 10000);
+
+-- error due to balance constraint
+INSERT INTO account VALUES
+(2, 'B', 100);
+
+DROP TABLE account;
+
+CREATE TABLE account (
+    id INT PRIMARY KEY,
+    name VARCHAR(255) UNIQUE,
+    balance INT NOT NULL DEFAULT 0
+);
+
+INSERT INTO account (id, name) VALUES
+(2, 'A');
+
+-- add new column 
+ALTER TABLE account ADD interest FLOAT NOT NULL DEFAULT 0;
+
+DESC account;
+
+-- modify datatype of an attribute
+ALTER TABLE account MODIFY interest DOUBLE NOT NULL DEFAULT 0;
+
+DESC account;
+
+-- change column - rename the column
+ALTER TABLE account CHANGE COLUMN interest saving_interest FLOAT NOT NULL DEFAULT 0;
+
+DESC account;
+
+-- drop column
+ALTER TABLE account DROP COLUMN saving_interest;
+
+DESC account;
+
+-- rename the table
+ALTER TABLE account RENAME TO account_details;
+
+SHOW TABLES;
+
+
+
+-- integrity constraint - 
+
+CREATE TABLE Customer (
+    id INT PRIMARY KEY,
+    cname VARCHAR(255),
+    address VARCHAR(255),
+    gender CHAR(2),
+    city VARCHAR(255),
+    pincode INT
+);
+
+INSERT INTO Customer VALUES 
+(1, 'Ram Kumar', 'Dilbagh Nagar', 'M', 'Jalandhar', NULL);
+
+SELECT * FROM Customer;
+
+CREATE TABLE Order_details (
+    order_id INT PRIMARY KEY,
+    delivery_date DATE,
+    cust_id INT,
+    FOREIGN KEY (cust_id) REFERENCES Customer (id)
+);
+
+INSERT INTO Order_details VALUES
+(3, '2019-03-11', 1);
+
+SELECT * FROM Order_details;
+
+-- if we delete id = 1, Ram kumar from table Customer, toh iske related entry padi hai Order_details me toh yeh data integrity cause karega, sql internally delete nhi karne dega
+
+DELETE FROM Customer WHERE id = 1;
+
+CREATE TABLE Order_details (
+    order_id INT PRIMARY KEY,
+    delivery_date DATE,
+    cust_id INT,
+    FOREIGN KEY (cust_id) REFERENCES Customer (id) ON DELETE CASCADE
+);
+
+-- ab delete ho jayega due to "ON DELETE CASCADE" - it means child component linked with parent should also delete  
+
+DELETE FROM Customer WHERE id = 1;
+
+CREATE TABLE Order_details (
+    order_id INT PRIMARY KEY,
+    delivery_date DATE,
+    cust_id INT,
+    FOREIGN KEY (cust_id) REFERENCES Customer (id) ON DELETE SET NULL
+);
+
+-- "ON DELETE SET NULL" ki wajah se ab child component me foreign key ki value null set ho jayegi
+
+INSERT INTO Order_details VALUES
+(3, '2019-03-11', 1);
+
+INSERT INTO Order_details VALUES
+(4, '2019-03-12', 1);
+
+
+-- REPLACE - primary ke dena jaruri hai, to know kiske corresponding value replace karni hai
+
+REPLACE INTO Customer (id, city) VALUES
+(1251, 'Colony');
+
+REPLACE INTO Customer (id, cname, city) VALUES
+(1333, 'Mayank', 'Colony');
+
+REPLACE INTO Customer SET id = 1300, cname = 'Mac', city = 'Utah';
+

@@ -1,0 +1,34 @@
+1. for creating database -
+
+    CREATE DATABASE temp;
+
+2. for choosing databse for operation - 
+
+    USE temp;
+
+3. creating table - 
+
+    CREATE TABLE student (
+        id INT PRIMARY KEY,
+        name VARCHAR(255)
+    );
+
+4. shows the table in databse;
+
+    SHOW DATABASES;
+
+5. inserting data into tables -
+
+    INSERT INTO student VALUES (1, 'Mayank');
+
+6. fetch data from table - 
+
+    SELECT * FROM student;
+
+7. description of table -
+
+    DESC student;
+
+8. drop databse - 
+
+    DROP DATABASE temp;

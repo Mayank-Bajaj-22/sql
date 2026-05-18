@@ -1,0 +1,73 @@
+-- Set Operators - union, intersection, difference
+-- Set Operators combine two select statement always
+
+-- UNION Keyword exists in SQL -
+-- SYNTAX -
+
+    SELECT * FROM Table1
+    UNION
+    SELECT * FROM Table2;
+
+-- INTERSECTION Keyword not exists in SQL, we have to emulate LIKE this -
+-- SYNTAX -
+
+    SELECT DISTINCT id FROM T1 INNER JOIN T2 using(id);
+
+-- MINUS Keyword not exists in SQL, we have to emulate LIKE this -
+-- SYNTAX - 
+
+    SELECT id FROM T1 LEFT JOIN T2 using(id) WHERE T2 id IS NULL;
+
+CREATE DATABASE operator_practice;
+
+USE operator_practice;
+
+CREATE table Dept1 (
+    empId INT PRIMARY KEY NOT NULL,
+    name VARCHAR(20),
+    role VARCHAR(20)
+);
+
+INSERT INTO Dept1 VALUES
+(1, 'A', 'engineer'),
+(2, 'B', 'salesman'),
+(3, 'C', 'manager'),
+(4, 'D', 'salesman'),
+(5, 'E', 'engineer');
+
+SELECT * FROM Dept1;
+
+CREATE table Dept2 (
+    empId INT PRIMARY KEY NOT NULL,
+    name VARCHAR(20),
+    role VARCHAR(20)
+);
+
+INSERT INTO Dept2 VALUES
+(3, 'C', 'manager'),
+(6, 'F', 'marketing'),
+(7, 'G', 'salesman');
+
+SELECT * FROM Dept2;
+
+-- SET OPERATIONS 
+
+-- List out all the employees in the company
+
+SELECT * FROM Dept1
+UNION
+SELECT * FROM Dept2;
+
+-- List out all the employees in all departments who work as salesman
+
+SELECT * FROM Dept1 WHERE role = "salesman"
+UNION
+SELECT * FROM Dept2 WHERE role = "salesman";
+
+-- List out all the employees who work in all the departments
+
+SELECT Dept1.* FROM Dept1 INNER JOIN Dept2 using(empId);
+
+-- List out all the employees working in dept1 but not in dept2
+
+SELECT Dept1.* FROM Dept1 LEFT JOIN Dept2 using(empId) WHERE Dept2.empId is NULL;

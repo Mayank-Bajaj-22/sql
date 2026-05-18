@@ -1,0 +1,141 @@
+-- INNER JOIN - key matching tupple only output as resultant table
+-- join - to apply joins, there should be a common attribute
+
+SELECT c.*, o.* FROM Customer AS c INNER JOIN Order_details AS o ON c.id = o.cust_id;
+
+-- INNER JOIN - only matching value or we can understand it like a intersection of table 1 and table 2.
+
+-- Q) Can we use join without using JOIN keyword?
+-- Ans) Yse
+
+-- SYNTAX
+
+SELECT c.*, o.* FROM Customer AS c, Order_details AS o WHERE c.id = o.cust_id;
+
+
+-- OUTER JOIN
+
+-- 1. LEFT JOIN - left table ke saare tupple and right table ke matching tupple with left table and others null.
+
+SELECT c.*, o.* FROM Customer AS c LEFT JOIN Order_details AS o ON c.id = o.cust_id;
+
+-- 2. RIGHT JOIN - right table ke saare tupple and left table ke matching tupple with right table and others null.
+
+SELECT c.*, o.* FROM Customer AS c RIGHT JOIN Order_details AS o ON c.id = o.cust_id;
+
+-- 3. FULL JOIN - all tupples of bot table and not matching value is null.
+
+SELECT c.*, o.* FROM Customer AS c FULL JOIN Order_details AS o ON c.id = o.cust_id;
+
+-- but mysql me FULL JOIN name ka koi keyword hi nhi hai
+-- emlated -- LEFT JOIN U RIGHT JOIN = FULL JOIN
+
+-- SYNTAX -
+
+SELECT * FROM lefttable as l LEFT JOIN righttable as r ON l.key = r.key;
+UNION
+SELECT * FROM lefttable as l RIGHT JOIN righttable as r ON l.key = r.key;
+
+
+-- CROSS JOIN - cartesian product
+
+-- SELF JOIN - not operator for it, we have to emulate it using INNER JOIN and ALIAS 'AS'.
+
+SELECT e1.id, e2.id, e2.name FROM employee AS e1 INNER JOIN employee AS e2;
+
+
+-- PRACTICAL FOR JOINS IN WORKBENCH
+
+CREATE DATABASE joins_practice;
+
+USE joins_practice;
+
+CREATE TABLE employee (
+    id INT PRIMARY KEY NOT NULL,
+    fname VARCHAR(50),
+    iname VARCHAR(50),
+    age INT,
+    emailID VARCHAR(100) UNIQUE,
+    phoneNo VARCHAR(20),
+    city VARCHAR(50)
+);
+
+INSERT INTO employee VALUES 
+(1, 'Aman', 'Proto', 32, 'aman@gmail.com', 898, 'Delhi'),
+(2, 'Yagya', 'Narayan', 44, 'yagya@gmail.com', 222, 'Palam'),
+(3, 'Rahul', 'BD', 22, 'rahul@gmail.com', 444, 'Kolkata'),
+(4, 'Jatin', 'Hermit', 31, 'jatin@gmail.com', 666, 'Raipur'),
+(5, 'PK', 'Pandey', 21, 'pk@gmail.com', 555, 'Jaipur');
+
+SELECT * FROM employee;
+
+CREATE TABLE Client (
+    id INT PRIMARY KEY,
+    first_name VARCHAR(50),
+    last_name VARCHAR(50),
+    age INT,
+    emailID VARCHAR(100),
+    phoneNo VARCHAR(20),
+    city VARCHAR(50),
+    empID INT,
+
+    FOREIGN KEY (empID) 
+    REFERENCES Employee(id)
+);
+
+INSERT INTO Client VALUES
+(1, 'Mac', 'Rogers', 47, 'mac@hotmail.com', '333', 'Kolkata', 3),
+(2, 'Max', 'Poirier', 27, 'max@gmail.com', '222', 'Kolkata', 3),
+(3, 'Peter', 'Jain', 24, 'peter@abc.com', '111', 'Delhi', 1),
+(4, 'Sushant', 'Aggarwal', 23, 'sushant@yahoo.com', '45454', 'Hyderabad', 5),
+(5, 'Pratap', 'Singh', 36, 'p@xyz.com', '77767', 'Mumbai', 2);
+
+SELECT * FROM Client;
+
+CREATE TABLE Project (
+    id INT PRIMARY KEY,
+    empID INT,
+    name VARCHAR(50),
+    startdate DATE,
+    clientID INT,
+
+    FOREIGN KEY (empID)
+    REFERENCES Employee(id),
+
+    FOREIGN KEY (clientID)
+    REFERENCES Client(id)
+);
+
+INSERT INTO Project VALUES
+(1, 1, 'A', '2021-04-21', 3),
+(2, 2, 'B', '2021-03-12', 1),
+(3, 3, 'C', '2021-01-16', 5),
+(4, 3, 'D', '2021-04-27', 2),
+(5, 5, 'E', '2021-05-01', 4);
+
+SELECT * FROM Project;
+
+-- INNER JOIN
+-- Enlist all the employees ID's, names along with the Project allocated to them.
+
+SELECT e.id, e.fname, e.iname, p.id, p.name FROM employee AS e INNER JOIN Project as p ON e.id = p.empID; 
+
+
+-- Fetch out all the employees ID's and their contact detail who have been working from Jaipur with the clients name working in Hyderabad.
+
+SELECT e.id, e.emailID, e.phoneNo, c.first_name, c.last_name FROM employee as e INNER JOIN Client AS c ON e.id = c.empID WHERE e.city = 'Jaipur' AND c.city = 'Hyderabad';
+
+-- LEFT JOIN
+-- Fetch out each project allocated to each employee.
+
+SELECT * FROM employee AS e LEFT JOIN Project as p ON e.id = p.empID;
+
+-- RIGHT JOIN
+-- List out all the projects along with the employee's name and their respective allocated email ID;
+
+SELECT e.fname, e.lname, e.emailID, p.id, p.name FROM employee as e RIGHT JOIN Project as p ON e.id = p.empID;
+
+-- CROSS JOIN
+-- List out all the combinations possible for the employee's name and projects that can exist.
+
+SELECT e.fname, e.lname, p.id, p.name FROM employee AS e CROSS JOIN Project AS p;

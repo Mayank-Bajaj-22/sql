@@ -1,0 +1,37 @@
+-- SUB QUERIES / NESTED QUERIES - alternative of JOIN
+-- q1(q2) :
+    - q1 : outer querie
+    - q2 : inner querie
+    - outer querie generally depend on inner querie
+
+    -- example -
+
+    SELECT * FROM Table WHERE id IN (SELECT ID FROM Table WHERE name = "Mayank");
+
+-- SUB QUERIES -
+-- WHERE clause same table
+-- employees with age > 30
+
+SELECT * FROM employee WHERE age IN (SELECT age FROM employee WHERE age > 30);
+
+-- WHERE clause different table
+-- employee details working in more than 1 project
+
+SELECT * FROM employee WHERE id IN (SELECT empId FROM Project GROUP BY empId having count(empId) > 1);
+
+-- SINGLE VALUE SUBQUERY -
+-- emp details having age > avg(age)
+
+SELECT * FROM employee WHERE age > (SELECT avg(age) FROM Employee);
+
+-- FROM clause
+-- select max age person whose first name contain has 'a'
+
+SELECT max(age) FROM (SELECT * FROM Employee WHERE fname LIKE '%a') AS temp;
+
+-- Corelated subquery - inner query refers the outer query
+-- find 3rd oldest employee
+
+SELECT * FROM employee AS e1 WHERE 3 = (
+    SELECT COUNT(e2.age) FROM employee e2 WHERE e2.age >= e1.age
+);

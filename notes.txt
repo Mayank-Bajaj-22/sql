@@ -1,0 +1,7 @@
+What is SQL?
+    - SQL (Structured Query Language) ia a Language used to talk to databases.
+    - SQL = the language you use to store, read, update, and delete data from a database.
+
+    Signed vs Unsigned -
+    TINY INT -> (-128 to 127)
+    UNSIGNED TINY INT -> (0 to 255)
